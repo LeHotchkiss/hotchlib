@@ -9,10 +9,14 @@ namespace hlib {
     CDefaultAllocator g_defaultAlloc;
 
     void* CDefaultAllocator::Malloc(size_t iBytes, size_t iAlign) {
-        void* pData = aligned_alloc(iAlign, iBytes);
+        size_t rem = iBytes % iAlign;
+        if (rem != 0) {
+            iBytes += iAlign - rem;
+        }
 
-        if(pData == NULL) {
-            this->OnPanic();
+        void* pData = aligned_alloc(iAlign, iBytes);
+        if (pData == NULL) {
+            OnPanic();
         }
 
         return pData;
@@ -59,7 +63,11 @@ namespace hlib {
     #endif
 
     void CDefaultAllocator::Free(void* pData) {
-        free(pData);
+        #if defined(HLIB_LINUX)
+            free(pData);
+        #elif defined(HLIB_LINUX)
+            _aligned_free(pData);
+        #endif
     }
 
     void CDefaultAllocator::OnPanic() {
