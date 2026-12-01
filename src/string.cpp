@@ -3,10 +3,6 @@
 #include <stdlib.h>
 
 namespace hlib {
-    
-}
-
-namespace hlib {
     size_t StringFormatTime(char* sBuffer, size_t iLength, const char* sFormat) {
         time_t iTime = time(NULL);
         return strftime( sBuffer, iLength, sFormat, localtime(&iTime) );

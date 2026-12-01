@@ -327,7 +327,7 @@ namespace hlib {
                 m_sData = this->Realloc(m_sData, iLength+1);
 
                 if(iLength > m_iLength) {
-                    memset(m_sData + m_iLength, iLength-m_iLength, ' ');
+                    memset(m_sData + m_iLength, ' ', iLength-m_iLength);
                 }
 
                 m_sData[iLength] = '\0';
