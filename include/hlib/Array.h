@@ -61,11 +61,12 @@ namespace hlib {
             }
 
             template <typename... args_t>
-            CArray(args_t&&... args) {
+            CArray(value_t&& first, args_t&&... args) {
                 m_iSize = 0;
                 m_iAllocated = 0;
 
                 this->Reserve(sizeof...(args));
+                this->PushBack((value_t&&)first);
                 (this->PushBack((args_t&&)args), ...);
             }
             
