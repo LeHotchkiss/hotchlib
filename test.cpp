@@ -7,7 +7,7 @@
 //#define TEST_CSTACK
 //#define TEST_STATIC_ARRAY
 //#define TEST_CSTRING
-#define TEST_FS
+//#define TEST_FS
 
 #ifdef TEST_CARRAY
     #include "hlib/Array.h"
@@ -35,7 +35,9 @@
     #include "hlib/Print.h"
 #endif
 
-#include "hlib/New.h"
+#include "hlib/Allocator.h"
+
+#include "hlib/Util.h"
 
 class CDum {
     int m_i = 0;
@@ -63,14 +65,17 @@ class CDum {
         int GetValue() const { return m_i; }
 
         ~CDum() {
+			puts("total dum death");
         }
 };
 
+#ifdef TEST_FS
 size_t PrintImpl(hlib::IFile* s, const CDum& data) {
     const char* d = "dum";
     size_t bytes = s->Write((void*)d, strlen(d));
     return (bytes > 0) ? bytes : 0;
 }
+#endif
 
 int main(int argc, char** argv) {
     //  CArray
@@ -185,4 +190,9 @@ int main(int argc, char** argv) {
         hlib::Print(hlib::OutStream, "hello ", "world!\n", dumm, "\n", 52, " ", 1.45, "\n");
     }
     #endif
+    
+    CDum* test = hlib::g_defaultAlloc.New<CDum>(25);
+    HlibDefer(test, 
+		hlib::g_defaultAlloc.Delete(test);
+	);
 }
