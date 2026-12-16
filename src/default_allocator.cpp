@@ -16,7 +16,7 @@ namespace hlib {
 
         void* pData = aligned_alloc(iAlign, iBytes);
         if (pData == NULL) {
-            OnPanic();
+            this->OnPanic();
         }
 
         return pData;

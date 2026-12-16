@@ -113,6 +113,11 @@ namespace hlib {
                 return *this;
             }
 
+			/*
+				Set the internal array to the copy of this one.
+				Pass NULL as pData to simply obtain a default-initialized 
+				vector of this length
+			*/
             void SetArray(const value_t* pData, size_t iLength) {
                 this->Clear();
 
@@ -121,9 +126,16 @@ namespace hlib {
 
                 if (iLength > 0) {
                     m_pMemory = this->Malloc(iLength);
-                    for (size_t i = 0; i < iLength; ++i) {
-                        new (&m_pMemory[i]) value_t(pData[i]);
-                    }
+                    
+                    if(pData != NULL) {
+						for (size_t i = 0; i < iLength; ++i) {
+							new (&m_pMemory[i]) value_t(pData[i]);
+						}
+                    } else {
+						for (size_t i = 0; i < iLength; ++i) {
+							new (&m_pMemory[i]) value_t();
+						}
+					}
                 }
             }
             
