@@ -13,27 +13,27 @@ namespace hlib {
             CStack() = default;
 
             value_t& Head() {
-                return this->Last();
+                return parent_t::Last();
             }
 
             const value_t& Head() const {
-                return this->Last();
+                return parent_t::Last();
             }
 
             void Pop() {
-                this->PopBack();
+                parent_t::PopBack();
             }
 
             void Push(const value_t& Value) {
-                this->PushBack(Value);
+                parent_t::PushBack(Value);
             }
 
             void Push(value_t&& Value) {
-                this->PushBack(std::move(Value));
+                parent_t::PushBack((value_t&&)Value);
             }
 
             value_t& operator[](size_t iIndex) {
-                return this->m_pMemory[iIndex];
+                return parent_t::m_pMemory[iIndex];
             }
 
             size_t Length() const {

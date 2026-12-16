@@ -2,9 +2,7 @@
 #define HOTCHLIB_API_LIST_H
 
 #include <new>
-#include <initializer_list>
 #include <type_traits>
-#include <utility>
 #include <string.h>
 
 #include "hlib/Allocator.h"
@@ -41,21 +39,10 @@ namespace hlib {
                 }
             }
             
-            CArray(this_t&& Other)  
-                : m_pMemory(Other.m_pMemory), m_iAllocated(Other.m_iAllocated), m_iSize(Other.m_iSize) {
+            CArray(this_t&& Other) : m_pMemory(Other.m_pMemory), m_iAllocated(Other.m_iAllocated), m_iSize(Other.m_iSize) {
                 Other.m_pMemory = NULL;
                 Other.m_iAllocated = 0;
                 Other.m_iSize = 0;
-            }
-
-            CArray(std::initializer_list<value_t> List) : m_iSize(List.size()), m_iAllocated(List.Size()) {
-                m_pMemory = this->Malloc(m_iSize);
-
-                int i = 0;
-                for (auto I = List.begin(); I != List.end(); ++I) {
-                    new (&m_pMemory[i]) value_t(*I);
-                    i++;
-                }
             }
             
             CArray(const value_t* pSource, size_t iSrcLen) : m_iSize(iSrcLen), m_iAllocated(iSrcLen) {
@@ -72,16 +59,28 @@ namespace hlib {
                     m_pMemory = this->Malloc(iInitialCapacity);
                 }
             }
+
+            template <typename... args_t>
+            CArray(args_t&&... args) {
+                m_iSize = 0;
+                m_iAllocated = 0;
+
+                this->Reserve(sizeof...(args));
+                (this->PushBack((args_t&&)args), ...);
+            }
             
             ~CArray() {
-                Clear();
+                this->Clear();
                 if (m_pMemory != NULL) {
                     this->Free(m_pMemory);
+                    m_pMemory = NULL;
+                    m_iAllocated = 0;
+                    m_iSize = 0;
                 }
             }
             
             this_t& operator=(const this_t& aOther) {
-                Clear();
+                this->Clear();
                 
                 m_pMemory = this->Realloc(m_pMemory, aOther.m_iAllocated);
 
@@ -97,7 +96,7 @@ namespace hlib {
             
             this_t& operator=(this_t&& Other) {
                 if (this != &Other) {
-                    Clear();
+                    this->Clear();
                     if (m_pMemory != NULL) {
                         this->Free(m_pMemory);
                     }
@@ -168,7 +167,7 @@ namespace hlib {
             
             size_t PushBack(const value_t& Value) {
                 if(m_iSize >= m_iAllocated) {
-                    Grow();
+                    this->Grow();
                 }
 
                 new(&m_pMemory[m_iSize]) value_t(Value);
@@ -178,11 +177,11 @@ namespace hlib {
             
             size_t PushBack(value_t&& Value) {
                 if(m_iSize >= m_iAllocated) {
-                    Grow();
+                    this->Grow();
                 }
 
                 if constexpr( std::is_constructible_v<value_t, value_t&&> ) {
-                    new(&m_pMemory[m_iSize]) value_t(std::move(Value));
+                    new(&m_pMemory[m_iSize]) value_t((value_t&&)Value);
                 } else {
                     memcpy(&m_pMemory[m_iSize], &Value, sizeof(Value));
                     memset(&Value, 0, sizeof(Value));
@@ -193,7 +192,7 @@ namespace hlib {
 
             size_t PushEmpty() {
                 if (m_iSize >= m_iAllocated) {
-                    Grow();
+                    this->Grow();
                 }
                 new (&m_pMemory[m_iSize]) value_t();
                 return m_iSize++;
@@ -208,7 +207,7 @@ namespace hlib {
             
             void InsertAt(size_t iPos, value_t&& Value) {
                 if(m_iSize >= m_iAllocated) {
-                    Grow();
+                    this->Grow();
                 }
 
                 if(iPos > m_iSize) { return; }
@@ -222,15 +221,17 @@ namespace hlib {
                     }
                 }
 
-                // Move the value
-                memcpy(&m_pMemory[iPos], &Value, sizeof(value_t));
-
-                memset(&Value, 0, sizeof(Value)); // Reset the original object we have moved
+                if constexpr(std::is_constructible_v<value_t, value_t&&>) {
+                    new(&m_pMemory[iPos]) value_t((value_t&&)(Value));
+                } else {
+                    memcpy(&m_pMemory[iPos], &Value, sizeof(value_t));
+                    memset(&Value, 0, sizeof(Value));
+                }
             }
             
             void InsertAt(size_t iPos, const value_t& Value) {
                 if(m_iSize >= m_iAllocated) {
-                    Grow();
+                    this->Grow();
                 }
 
                 if(iPos > m_iSize) { return; }
@@ -261,9 +262,9 @@ namespace hlib {
                 --m_iSize;
             }
             
-            size_t Find(const value_t& value_target) const {
+            size_t Find(const value_t& target) const {
                 for (size_t i = 0; i < m_iSize; ++i) {
-                    if (m_pMemory[i] == value_target) {
+                    if (m_pMemory[i] == target) {
                         return i;
                     }
                 }
@@ -290,7 +291,7 @@ namespace hlib {
             
             void Grow() {
                 size_t iNewAllocated = m_iAllocated == 0 ? 1 : m_iAllocated * 2;
-                Reserve(iNewAllocated);
+                this->Reserve(iNewAllocated);
             }
     };
 

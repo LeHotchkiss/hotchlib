@@ -19,7 +19,7 @@ namespace hlib {
     template <typename key_t, typename value_t, typename alloc_t, alloc_t* t_pAlloc>
     class CBinTable : private CArray<CPair<key_t, value_t>, alloc_t, t_pAlloc> {
 
-        using this_t = CBinTable<key_t, value_t, alloc_t, t_pAlloc>;
+        using this_t   = CBinTable<key_t, value_t, alloc_t, t_pAlloc>;
         using parent_t = CArray<CPair<key_t, value_t>, alloc_t, t_pAlloc>;
         
         int64_t BinarySearch(const key_t& Key) const {
@@ -32,7 +32,7 @@ namespace hlib {
             
             while (iL <= iR) {
                 int64_t iM = iL + (iR - iL) / 2;
-                const key_t& midKey = this->m_pMemory[iM].Key;
+                const key_t& midKey = parent_t::m_pMemory[iM].Key;
                 
                 if (midKey == Key) {
                     return iM;
@@ -47,26 +47,26 @@ namespace hlib {
         }
         
         public:
-            typedef CPair<key_t, value_t> pair_t;
-            typedef CArray<pair_t, alloc_t, t_pAlloc> pairs_t;
+            using pair_t  = CPair<key_t, value_t>;
+            using pairs_t = CArray<pair_t, alloc_t, t_pAlloc>;
 
             CBinTable() = default;
             
             // Insert a pair
             void Insert(const key_t& Key, const value_t& Value) {
                 if (this->Length() == 0) {
-                    this->PushBack( {std::move(Key), std::move(Value)} );
+                    this->PushBack( {(key_t&&)Key, (value_t&&)Value} );
                     return;
                 }
                 
-                int64_t iPos = BinarySearch(Key);
+                int64_t iPos = this->BinarySearch(Key);
                 
                 if (iPos >= 0) {
-                    this->m_pMemory[(size_t)iPos].Value = Value;
+                    parent_t::m_pMemory[(size_t)iPos].Value = Value;
                 } else {
                     size_t iInsertPos = (size_t)(-iPos - 1);
 
-                    this->InsertAt(iInsertPos, {std::move(Key), std::move(Value)});
+                    this->InsertAt(iInsertPos, {(key_t&&)Key, (value_t&&)Value});
                 }
             }
             
@@ -75,7 +75,7 @@ namespace hlib {
                 If there is no such a key, (size_t)(-1) is returned
             */
             size_t FindIndex(const key_t& Key) const {
-                int64_t iPos = BinarySearch(Key);
+                int64_t iPos = this->BinarySearch(Key);
 
                 if(iPos < 0) { return (size_t)(-1); }
 
@@ -86,49 +86,51 @@ namespace hlib {
                 Direct index access with O(1) complexity
             */
             value_t& Index(size_t iIndex) {
-                return this->m_pMemory[iIndex].Value;
+                return parent_t::m_pMemory[iIndex].Value;
             }
 
             /*
                 Direct index access with O(1) complexity
             */
             key_t& IndexKey(size_t iIndex) {
-                return this->m_pMemory[iIndex].Key;
+                return parent_t::m_pMemory[iIndex].Key;
             }
 
             /*
                 Direct index access with O(1) complexity
             */
             const key_t& IndexKey(size_t iIndex) const {
-                return this->m_pMemory[iIndex].Key;
+                return parent_t::m_pMemory[iIndex].Key;
             }
 
             /*
                 Direct index access with O(1) complexity
             */
             const value_t& Index(size_t iIndex) const {
-                return this->m_pMemory[iIndex].Value;
+                return parent_t::m_pMemory[iIndex].Value;
             }
             
-            // Insert a pair
+            /*
+                Insert a new pair
+            */
             void Insert(key_t&& Key, value_t&& Value) {
                 if (this->Length() == 0) {
-                    this->PushBack( {std::move(Key), std::move(Value)} );
+                    this->PushBack( {(key_t&&)Key, (value_t&&)Value} );
                     return;
                 }
                 
-                int64_t iPos = BinarySearch(Key);
+                int64_t iPos = this->BinarySearch(Key);
                 
                 if (iPos >= 0) {
-                    this->m_pMemory[(size_t)iPos].Value = std::move(Value);
+                    parent_t::m_pMemory[(size_t)iPos].Value = (value_t&&)Value;
                 } else {
                     size_t iInsertPos = (size_t)(-iPos - 1);
-                    this->InsertAt(iInsertPos, {std::move(Key), std::move(Value)});
+                    this->InsertAt(iInsertPos, {(key_t&&)Key, (value_t&&)Value});
                 }
             }
 
             bool HasKey(const key_t& Key) const {
-                return BinarySearch(Key) >= 0;
+                return this->BinarySearch(Key) >= 0;
             }
             
             /*
@@ -136,9 +138,9 @@ namespace hlib {
                 If there is no such a pair, NULL is returned
             */
             value_t* At(const key_t& Key) {
-                int64_t iPos = BinarySearch(Key);
+                int64_t iPos = this->BinarySearch(Key);
                 if (iPos >= 0) {
-                    return &this->m_pMemory[(size_t)iPos].Value;
+                    return &parent_t::m_pMemory[(size_t)iPos].Value;
                 }
                 return NULL;
             }
@@ -148,9 +150,9 @@ namespace hlib {
                 If there is no such a pair, NULL is returned
             */
             const value_t* At(const key_t& Key) const {
-                int64_t iPos = BinarySearch(Key);
+                int64_t iPos = this->BinarySearch(Key);
                 if (iPos >= 0) {
-                    return &this->m_pMemory[(size_t)iPos].Value;
+                    return &parent_t::m_pMemory[(size_t)iPos].Value;
                 }
                 return NULL;
             }
@@ -160,22 +162,37 @@ namespace hlib {
                 if there is none
             */
             value_t& operator[](const key_t& Key) {
-                int64_t iPos = BinarySearch(Key);
+                int64_t iPos = this->BinarySearch(Key);
                 
                 if (iPos >= 0) {
-                    return this->m_pMemory[(size_t)iPos].Value;
+                    return parent_t::m_pMemory[(size_t)iPos].Value;
                 } else {
                     size_t iInsertPos = (size_t)(-iPos - 1);
 
-                    value_t DefaultValue;
+                    this->InsertAt(iInsertPos, {Key, {}});
+                    return parent_t::m_pMemory[iInsertPos].Value;
+                }
+            }
 
-                    this->InsertAt(iInsertPos, {std::move(Key), std::move(DefaultValue)});
-                    return this->m_pMemory[iInsertPos].Value;
+            /*
+                Get a value by key, or insert a new pair
+                if there is none
+            */
+            value_t& operator[](key_t&& Key) {
+                int64_t iPos = this->BinarySearch(Key);
+                
+                if (iPos >= 0) {
+                    return parent_t::m_pMemory[(size_t)iPos].Value;
+                } else {
+                    size_t iInsertPos = (size_t)(-iPos - 1);
+
+                    this->InsertAt(iInsertPos, {(key_t&&)Key, {}});
+                    return parent_t::m_pMemory[iInsertPos].Value;
                 }
             }
             
             bool Erase(const key_t& Key) {
-                int64_t iPos = BinarySearch(Key);
+                int64_t iPos = this->BinarySearch(Key);
                 if (iPos >= 0) {
                     this->RemoveAt((size_t)iPos);
                     return true;
@@ -184,7 +201,7 @@ namespace hlib {
             }
 
             const pair_t* Data() {
-                return this->m_pMemory;
+                return this->parent_t::m_pMemory;
             }
             
             void Clear() {

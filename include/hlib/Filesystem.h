@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "hlib/Allocator.h"
+
 namespace hlib {
     /*
         Mimic the enum behaviour, because Retard++ can`t perform implicit
@@ -23,8 +25,8 @@ namespace hlib {
     };
 
     struct SFileInfo {
-        bool exists = false;
-        uint64_t size = 0;
+        bool exists     = false;
+        uint64_t size   = 0;
         
         struct {
             uint64_t secs;
@@ -35,7 +37,7 @@ namespace hlib {
     class IFile {
         public:
             IFile() = default;
-            ~IFile() = default;
+            virtual ~IFile() = default;
 
             virtual bool Open(const char*, int) = 0;
             virtual void Close() = 0;
@@ -55,8 +57,11 @@ namespace hlib {
 
     extern IFile *OutStream, *InStream;
 
-    IFile* FileOpen(const char*, int);
-    void FileClose(IFile*);
+    IFile* FileOpen(IAllocator*, const char*, int);
+    void FileClose(IAllocator*, IFile*);
+
+    inline char* GetCWD(char* buffer, size_t bufferLen);
+    inline int SetCWD(char* buffer);
 }
 
 #endif

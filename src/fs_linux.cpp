@@ -3,12 +3,12 @@
 #ifdef HLIB_LINUX
 
 #include "Filesystem.h"
+#include "Allocator.h"
 #include "Bit.h"
-#include "New.h"
 
-#include <fcntl.h>
-#include <unistd.h>
 #include <sys/stat.h>
+#include <unistd.h>
+#include <fcntl.h>
 
 namespace hlib {
     IFile *InStream, *OutStream;
@@ -17,6 +17,8 @@ namespace hlib {
         int m_fd = -1;
 
         public:
+            CFile() = default;
+
             bool Open(const char* sPath, int iModes) override {
                 const bool read     = TestBitmask<int>(iModes, EFileMode::Read);
                 const bool write    = TestBitmask<int>(iModes, EFileMode::Write);
@@ -116,6 +118,10 @@ namespace hlib {
 
                 return out;
             }
+
+            ~CFile() override {
+                this->Close();
+            }
     };
 
     class CInStream final : public IFile {
@@ -167,6 +173,8 @@ namespace hlib {
             SFileInfo GetInfo() const override {
                 return {};
             }
+
+            ~CInStream() override {}
     };
 
     class COutStream final : public IFile {
@@ -211,6 +219,8 @@ namespace hlib {
             SFileInfo GetInfo() const override {
                 return {};
             }
+
+            ~COutStream() override {}
     };
 
     static class CStreamsRegistrator {
@@ -224,21 +234,27 @@ namespace hlib {
             }
     } g_registrator;
 
-    IFile* FileOpen(const char* path, int mode) {
-        CFile* file = New<CFile>();
+    IFile* FileOpen(IAllocator* alloc, const char* path, int mode) {
+        CFile* file = alloc->New<CFile>();
 
         if(!file->Open(path, mode)) {
-            Delete<CFile>(file);
+            alloc->Delete<CFile>((CFile*)file);
             return NULL;
         }
 
         return (IFile*)file;
     }
 
-    void FileClose(IFile* file) {
-        file->Close();
-        
-        g_defaultAlloc.Free(file);
+    void FileClose(IAllocator* alloc, IFile* file) {
+        alloc->Delete<CFile>((CFile*)file);
+    }
+
+    char* GetCWD(char* buffer, size_t bufferLen) {
+        return getcwd(buffer, bufferLen);
+    }
+
+    int SetCWD(char* buffer) {
+        return chdir(buffer);
     }
 }
 

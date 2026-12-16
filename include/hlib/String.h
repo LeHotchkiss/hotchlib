@@ -14,13 +14,14 @@
 #include <stdio.h>
 
 #include "hlib/Allocator.h"
+#include "hlib/Print.h"
 
 namespace hlib {
     typedef const char* cstring_t;
 
     /*
         Constexpr versions for some of <string.h> functions.
-        For non-constexpr usage better use standart C calls.
+        For non-constexpr usage better invoke standart C calls.
     */
 
     constexpr void MemCopy(char* pDest, const char* pSource, size_t iLen) {
@@ -126,6 +127,8 @@ namespace hlib {
         with LengthUpdate() call, or something horrible might happen.
 
         Still NULL-terminated tho.
+
+        Intended mostly for dynamic storage, where RAII (eek!) traits are required.
     */
     template <typename alloc_t, alloc_t* t_pAlloc> class CString {
         private:
@@ -270,7 +273,14 @@ namespace hlib {
                 return *this;
             }
             
+            /*
+                Get a C-string
+            */
             const char* String() const { return m_sData != NULL ? m_sData : s_sNullString; }
+
+            /*
+                Get a pointer to the internal data
+            */
             char* Pointer() { return m_sData; }
 
             /*
@@ -284,16 +294,12 @@ namespace hlib {
             size_t Length() const { return m_iLength; }
             
             size_t LengthUpdate() {
-                if (m_sData != NULL) {
-                    m_iLength = strlen(m_sData);
-                } else {
-                    m_iLength = 0;
-                }
+                m_iLength = (m_sData) ? strlen(m_sData) : 0;
                 return m_iLength;
             }
 
             void Clear() {
-                Nullify();
+                this->Nullify();
             }
 
             void Set(const CString& sData) {
@@ -405,7 +411,7 @@ namespace hlib {
                 va_list argsCopy;
                 va_copy(argsCopy, Args);
 
-                size_t iLen = vsnprintf(m_sData, 0, sFormat, Args);
+                size_t iLen = vsnprintf(m_sData, 0, sFormat, argsCopy);
 
                 va_end(argsCopy);
 
@@ -487,6 +493,11 @@ namespace hlib {
             operator bool() const { return this->IsValid(); }
     };
 
+    template <typename alloc_t, alloc_t* t_pAlloc>
+    size_t HlibPrintValue(IFile* stream, CString<alloc_t, t_pAlloc>& data, SFormatInfo info) {
+        return HlibPrintValue(stream, data.String(), info);
+    }
+
     using string_t = CString<CDefaultAllocator, &g_defaultAlloc>;
 
     /* 
@@ -506,7 +517,7 @@ namespace hlib {
         0  - integer
         1  - float 
     */
-    int32_t IsNumber(const char* sString);
+    int IsNumber(const char* sString);
 }
 
 #endif

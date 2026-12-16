@@ -6,7 +6,21 @@
 #elif defined(_WIN32) || defined(_WIN64)
     #define HLIB_WINDOWS
 #else
-    #error "Undefined OS"
+    #error "Unsupported OS"
+#endif
+
+#if defined(__GNUC__) || defined(__clang__)
+    #define HLIB_GCC_CLANG
+#elif defined(_MSC_VER)
+    #define HLIB_MSVC
+#else
+    #error "Unsupported compiler"
+#endif
+
+#if defined(HLIB_GCC_CLANG)
+    #define hlib_force_inline __attribute__((always_inline)) inline
+#elif defined(HLIB_MSVC)
+    #define hlib_force_inline __forceinline
 #endif
 
 #endif

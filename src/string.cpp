@@ -12,9 +12,9 @@ namespace hlib {
         return strftime( sBuffer, iLength, sFormat, localtime(&iTimer) );
     }
 
-    int32_t IsNumber(const char* sString) {
+    int IsNumber(const char* sString) {
         char *pEnd;
-        float val = strtof(sString, &pEnd);
+        strtof(sString, &pEnd);
 
         if (*pEnd == '\0') {
             if (strchr(sString, '.') == NULL && strchr(sString, 'e') == NULL && strchr(sString, 'E') == NULL) {
