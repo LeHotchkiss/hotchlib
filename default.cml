@@ -1,0 +1,114 @@
+version 100
+
+base_target {
+    depends []
+    depends_ex []
+
+    class "exe"
+
+    includes [ ]
+    source [ ]
+    lib [ ]
+
+    link [ ]
+    link_shared [ ]
+
+    compiler "g++"
+
+    cc_args []
+    ld_args [ ]
+
+    out "test"
+}
+
+debug {
+    cc_args ["-g3" "-fsanitize=address" "-Wall"]
+    ld_args ["-fsanitize=address"]
+}
+
+debug_ar {
+    cc_args ["-g3" "-Wall"]         # ar does not support '-fsanitize=address' key and breaks
+}
+
+release {
+    cc_args ["-O2"]
+}
+
+main {
+    concat "base_target"
+
+    includes [
+        "." "src" "include" "include/hlib"
+    ]
+
+    source [
+        "src/*.cpp"
+    ]
+
+    cc_args [
+        "-fno-rtti"
+        "-std=c++17"
+        "-fno-exceptions"
+    ]
+}
+
+targets {
+    release_static {
+        concat "main"
+        concat "release"
+
+        class "static"
+        out "libhotch.a"
+    }
+
+    debug_static {
+        concat "main"
+        concat "debug_ar"
+
+        class "static"
+        out "libhotch.a"
+    }
+
+    release_shared {
+        concat "main"
+        concat "release"
+        
+        class "shared"
+        out "libhotch.so"
+    }
+
+    debug_shared {
+        concat "main"
+        concat "debug"
+
+        class "shared"
+        out "libhotch.so"
+    }
+
+    test {
+        concat "base_target"
+        concat "debug"
+
+        depends [
+            "debug_static"
+        ]
+
+        class "exe"
+
+        includes [
+            "." "src" "include/hlib"
+            "include"
+        ]
+
+        source [
+            "test.cpp"
+        ]
+
+        lib ["."]
+        link [
+            "libhotch.a"
+        ]
+
+        out "libtest"
+    }
+}
