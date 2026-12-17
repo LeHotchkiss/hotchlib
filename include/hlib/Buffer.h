@@ -6,7 +6,7 @@
 namespace hlib {
     template <typename value_t, size_t t_iLength>
     class CBuffer {
-        static_assert(t_iLength > 0, "Static array length must be greater than zero");
+        static_assert(t_iLength > 0, "Static buffer length must be greater than zero");
 
         value_t m_aData[t_iLength];
 
@@ -15,7 +15,7 @@ namespace hlib {
 
             template <typename... args_t>
             constexpr CBuffer(args_t&&... args) : m_aData{ (args_t&&)(args)... } {
-                static_assert(sizeof...(args) == t_iLength, "Wrong number of static array arguments");
+                static_assert(sizeof...(args) == t_iLength, "Wrong number of static buffer arguments");
             }
             
             constexpr CBuffer(const value_t& filler) {

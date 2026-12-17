@@ -27,7 +27,7 @@ debug {
 }
 
 debug_ar {
-    cc_args ["-g3" "-Wall"]         # ar does not support '-fsanitize=address' key and breaks
+    cc_args ["-g3" "-Wall" "-fsanitize=address"]
 }
 
 release {

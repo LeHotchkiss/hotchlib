@@ -52,21 +52,45 @@ namespace hlib {
 
             CBinTable() = default;
             
-            // Insert a pair
-            void Insert(const key_t& Key, const value_t& Value) {
+            /*
+                Insert a pair, get it`s internal index
+            */
+            size_t Insert(const key_t& Key, const value_t& Value) {
                 if (this->Length() == 0) {
                     this->PushBack( {(key_t&&)Key, (value_t&&)Value} );
-                    return;
+                    return this->Length()-1;
                 }
                 
                 int64_t iPos = this->BinarySearch(Key);
                 
                 if (iPos >= 0) {
                     parent_t::m_pMemory[(size_t)iPos].Value = Value;
+                    return iPos;
                 } else {
                     size_t iInsertPos = (size_t)(-iPos - 1);
-
                     this->InsertAt(iInsertPos, {(key_t&&)Key, (value_t&&)Value});
+                    return iInsertPos;
+                }
+            }
+            
+            /*
+                Insert a pair, get it`s internal index
+            */
+            size_t Insert(key_t&& Key, value_t&& Value) {
+                if (this->Length() == 0) {
+                    this->PushBack( {(key_t&&)Key, (value_t&&)Value} );
+                    return this->Length()-1;
+                }
+                
+                int64_t iPos = this->BinarySearch(Key);
+                
+                if (iPos >= 0) {
+                    parent_t::m_pMemory[(size_t)iPos].Value = (value_t&&)Value;
+                    return iPos;
+                } else {
+                    size_t iInsertPos = (size_t)(-iPos - 1);
+                    this->InsertAt(iInsertPos, {(key_t&&)Key, (value_t&&)Value});
+                    return iInsertPos;
                 }
             }
             
@@ -108,25 +132,6 @@ namespace hlib {
             */
             const value_t& Index(size_t iIndex) const {
                 return parent_t::m_pMemory[iIndex].Value;
-            }
-            
-            /*
-                Insert a new pair
-            */
-            void Insert(key_t&& Key, value_t&& Value) {
-                if (this->Length() == 0) {
-                    this->PushBack( {(key_t&&)Key, (value_t&&)Value} );
-                    return;
-                }
-                
-                int64_t iPos = this->BinarySearch(Key);
-                
-                if (iPos >= 0) {
-                    parent_t::m_pMemory[(size_t)iPos].Value = (value_t&&)Value;
-                } else {
-                    size_t iInsertPos = (size_t)(-iPos - 1);
-                    this->InsertAt(iInsertPos, {(key_t&&)Key, (value_t&&)Value});
-                }
             }
 
             bool HasKey(const key_t& Key) const {

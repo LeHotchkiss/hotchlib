@@ -7,7 +7,7 @@
 //#define TEST_CSTACK
 //#define TEST_STATIC_ARRAY
 //#define TEST_CSTRING
-//#define TEST_FS
+#define TEST_FS
 
 #ifdef TEST_CARRAY
     #include "hlib/Array.h"
@@ -68,14 +68,6 @@ class CDum {
 			puts("total dum death");
         }
 };
-
-#ifdef TEST_FS
-size_t PrintImpl(hlib::IFile* s, const CDum& data) {
-    const char* d = "dum";
-    size_t bytes = s->Write((void*)d, strlen(d));
-    return (bytes > 0) ? bytes : 0;
-}
-#endif
 
 int main(int argc, char** argv) {
     //  CArray
@@ -172,22 +164,22 @@ int main(int argc, char** argv) {
 
     #ifdef TEST_FS
     {
-        hlib::IFile* file = hlib::FileOpen("test.txt", hlib::EFileMode::Write);
+        hlib::IFile* file = hlib::FileOpen(&hlib::g_defaultAlloc, "test.txt", hlib::EFileMode::Write);
         assert(file);
         const char* data = "hello from Hotchlib FS API! :)\n";
         file->Write((void*)data, strlen(data));
-        hlib::FileClose(file);
+        hlib::FileClose(&hlib::g_defaultAlloc, file);
 
-        file = hlib::FileOpen("test.txt", hlib::EFileMode::Append | hlib::EFileMode::Write);
+        file = hlib::FileOpen(&hlib::g_defaultAlloc, "test.txt", hlib::EFileMode::Append | hlib::EFileMode::Write);
         assert(file);
         const char* data2 = "unpopular opinion, but this is a second string\n";
         file->Write((void*)data2, strlen(data2));
-        hlib::FileClose(file);
+        hlib::FileClose(&hlib::g_defaultAlloc, file);
 
         hlib::OutStream->Write((void*)data2, strlen(data2));
 
         CDum dumm;
-        hlib::Print(hlib::OutStream, "hello ", "world!\n", dumm, "\n", 52, " ", 1.45, "\n");
+        hlib::Print("Hello! String: '{}', Something: '{}'\nLe number: '{}'\n", "bebebe + bababa", dumm, 52);
     }
     #endif
     
