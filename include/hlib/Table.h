@@ -6,7 +6,7 @@
 
 #include <stdint.h>
 
-namespace hlib {
+namespace hlib::impl {
     /*
         Key-Value table based on the almighty binary search
 
@@ -17,10 +17,10 @@ namespace hlib {
     */
     
     template <typename key_t, typename value_t, typename alloc_t, alloc_t* t_pAlloc>
-    class CBinTable : private CArray<CPair<key_t, value_t>, alloc_t, t_pAlloc> {
+    class CBinTable : private impl::CArray<CPair<key_t, value_t>, alloc_t, t_pAlloc> {
 
-        using this_t   = CBinTable<key_t, value_t, alloc_t, t_pAlloc>;
-        using parent_t = CArray<CPair<key_t, value_t>, alloc_t, t_pAlloc>;
+        using this_t   = impl::CBinTable<key_t, value_t, alloc_t, t_pAlloc>;
+        using parent_t = impl::CArray<CPair<key_t, value_t>, alloc_t, t_pAlloc>;
         
         int64_t BinarySearch(const key_t& Key) const {
             if (parent_t::Length() == 0) {
@@ -48,7 +48,7 @@ namespace hlib {
         
         public:
             using pair_t  = CPair<key_t, value_t>;
-            using pairs_t = CArray<pair_t, alloc_t, t_pAlloc>;
+            using pairs_t = impl::CArray<pair_t, alloc_t, t_pAlloc>;
 
             CBinTable() = default;
             
@@ -206,7 +206,7 @@ namespace hlib {
             }
 
             const pair_t* Data() {
-                return this->parent_t::m_pMemory;
+                return parent_t::m_pMemory;
             }
             
             void Clear() {
@@ -225,9 +225,11 @@ namespace hlib {
                 parent_t::Reserve(iCapacity);
             }
     };
+}
 
+namespace hlib {
     template <typename key_t, typename value_t>
-    using table_t = CBinTable<key_t, value_t, CDefaultAllocator, &g_defaultAlloc>;
+    using CBinTable = impl::CBinTable<key_t, value_t, CDefaultAllocator, &g_defaultAlloc>;
 }
 
 #endif

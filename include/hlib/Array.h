@@ -6,8 +6,9 @@
 #include <string.h>
 
 #include "hlib/Allocator.h"
+#include "hlib/System.h"
 
-namespace hlib {
+namespace hlib::impl {
     /*
         Growable array
     */
@@ -16,11 +17,13 @@ namespace hlib {
         using this_t = CArray<value_t, alloc_t, t_pAlloc>;
 
         value_t* Malloc(size_t iSize) {
-            return (value_t*)t_pAlloc->Malloc(iSize * sizeof(value_t), alignof(value_t));
+			constexpr size_t alignment = (alignof(value_t) > HLIB_MINIMAL_ALIGNMENT) ? alignof(value_t) : HLIB_MINIMAL_ALIGNMENT;
+            return (value_t*)t_pAlloc->Malloc(iSize * sizeof(value_t), alignment);
         }
 
         value_t* Realloc(value_t* pData, size_t iSize) {
-            return (value_t*)t_pAlloc->Realloc(pData, iSize * sizeof(value_t), alignof(value_t));
+			constexpr size_t alignment = (alignof(value_t) > HLIB_MINIMAL_ALIGNMENT) ? alignof(value_t) : HLIB_MINIMAL_ALIGNMENT;
+            return (value_t*)t_pAlloc->Realloc(pData, iSize * sizeof(value_t), alignment);
         }
 
         void Free(value_t* pData) {
@@ -307,9 +310,11 @@ namespace hlib {
                 this->Reserve(iNewAllocated);
             }
     };
+}
 
+namespace hlib {
     template <typename value_t> 
-    using array_t = CArray<value_t, CDefaultAllocator, &g_defaultAlloc>;
+    using CArray = impl::CArray<value_t, CDefaultAllocator, &g_defaultAlloc>;
 }
 
 #endif

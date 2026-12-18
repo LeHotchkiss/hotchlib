@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include <new>
 
+#include "System.h"
+
 namespace hlib {
     class IAllocator {
         public:
@@ -28,12 +30,12 @@ namespace hlib {
             /*
                 Allocate at least N bytes, and return an aligned pointer
             */
-            virtual void* Malloc(size_t iBytes, size_t iAlign = 16) = 0;
+            virtual void* Malloc(size_t iBytes, size_t iAlign = HLIB_MINIMAL_ALIGNMENT) = 0;
 
             /*
                 Resize the memory block, keeping the alignment requirement
             */
-            virtual void* Realloc(void* pData, size_t iBytes, size_t iAlign = 16) = 0;
+            virtual void* Realloc(void* pData, size_t iBytes, size_t iAlign = HLIB_MINIMAL_ALIGNMENT) = 0;
 
             /*
                 Send `em aboard!
@@ -49,8 +51,8 @@ namespace hlib {
         public:
             void  OnPanic() override;
 
-            void* Malloc(size_t iBytes, size_t iAlign = 16) override;
-            void* Realloc(void* pData, size_t iBytes, size_t iAlign = 16) override;
+            void* Malloc(size_t iBytes, size_t iAlign = HLIB_MINIMAL_ALIGNMENT) hlib_attrib_malloc override;
+            void* Realloc(void* pData, size_t iBytes, size_t iAlign = HLIB_MINIMAL_ALIGNMENT) override;
             void  Free(void* pData) override;
     };
 

@@ -10,8 +10,11 @@ namespace hlib {
         return s->Write(buff, printOut);                                                            \
     }                                                                                               \
 
+	size_t HlibPrintValue(IFile* s, char d, SFormatInfo) {
+		return s->Write(&d, 1);
+	}
+
     TEMP_IMPL(const char*, "%*.*s")
-    //TEMP_IMPL(char, "%*.*c")
     TEMP_IMPL(unsigned, "%*.*u")
     TEMP_IMPL(int, "%*.*d")
 }

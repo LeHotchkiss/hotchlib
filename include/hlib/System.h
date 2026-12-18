@@ -9,18 +9,24 @@
     #error "Unsupported OS"
 #endif
 
-#if defined(__GNUC__) || defined(__clang__)
-    #define HLIB_GCC_CLANG
+#if defined(__GNUC__)
+    #define HLIB_GCC
+#elif defined(__clang__)
+	#define HLIB_CLANG
 #elif defined(_MSC_VER)
     #define HLIB_MSVC
 #else
     #error "Unsupported compiler"
 #endif
 
-#if defined(HLIB_GCC_CLANG)
+#if defined(HLIB_GCC) | defined(HLIB_CLANG)
     #define hlib_force_inline __attribute__((always_inline)) inline
+    #define hlib_attrib_malloc __attribute__((malloc))
 #elif defined(HLIB_MSVC)
     #define hlib_force_inline __forceinline
+    #define hlib_attrib_malloc __declspec(restrict)
 #endif
+
+#define HLIB_MINIMAL_ALIGNMENT 16
 
 #endif

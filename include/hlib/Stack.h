@@ -3,11 +3,11 @@
 
 #include "hlib/Array.h"
 
-namespace hlib {
+namespace hlib::impl {
     template <typename value_t, typename alloc_t, alloc_t* t_pAlloc> 
-    class CStack : private CArray<value_t, alloc_t, t_pAlloc> {
-        using this_t = CStack<value_t, alloc_t, t_pAlloc>;
-        using parent_t = CArray<value_t, alloc_t, t_pAlloc>;
+    class CStack : private impl::CArray<value_t, alloc_t, t_pAlloc> {
+        using this_t = impl::CStack<value_t, alloc_t, t_pAlloc>;
+        using parent_t = impl::CArray<value_t, alloc_t, t_pAlloc>;
 
         public:
             CStack() = default;
@@ -52,9 +52,11 @@ namespace hlib {
                 parent_t::Clear();
             }
     };
+}
 
+namespace hlib {
     template <typename value_t> 
-    using stack_t = CStack<value_t, CDefaultAllocator, &g_defaultAlloc>;
+    using CStack = impl::CStack<value_t, CDefaultAllocator, &g_defaultAlloc>;
 }
 
 #endif

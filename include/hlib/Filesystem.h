@@ -9,7 +9,7 @@
 namespace hlib {
     /*
         Mimic the enum behaviour, because Retard++ can`t perform implicit
-        casts from enum type to integer to allow bitmask combining via "|".
+        casts from enum type to integer, disallowing bitmasks composition via "|".
     */
 
     namespace EFileMode {
@@ -34,6 +34,9 @@ namespace hlib {
         } accessTime, modifTime;
     };
     
+    /*
+		The "stream"
+    */
     class IFile {
         public:
             IFile() = default;
