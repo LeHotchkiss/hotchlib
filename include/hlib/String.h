@@ -477,7 +477,7 @@ namespace hlib {
 	using CString = impl::CString<CDefaultAllocator, &g_defaultAlloc>;
 
     template <typename alloc_t, alloc_t* t_pAlloc>
-    size_t HlibPrintValue(IFile* stream, CString<alloc_t, t_pAlloc>& data, SFormatInfo info) {
+    size_t HlibPrintValue(IFile* stream, impl::CString<alloc_t, t_pAlloc>& data, SFormatInfo info) {
         return HlibPrintValue(stream, data.String(), info);
     }
 

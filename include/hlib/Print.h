@@ -73,7 +73,7 @@ namespace hlib {
                 return;
             }
 
-            int width = -1;
+            int width = 0;
             int precision = -1;
             int parsed = 0;
 

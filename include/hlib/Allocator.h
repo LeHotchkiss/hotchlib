@@ -51,7 +51,7 @@ namespace hlib {
         public:
             void  OnPanic() override;
 
-            void* Malloc(size_t iBytes, size_t iAlign = HLIB_MINIMAL_ALIGNMENT) hlib_attrib_malloc override;
+            void* Malloc(size_t iBytes, size_t iAlign = HLIB_MINIMAL_ALIGNMENT) override;
             void* Realloc(void* pData, size_t iBytes, size_t iAlign = HLIB_MINIMAL_ALIGNMENT) override;
             void  Free(void* pData) override;
     };
