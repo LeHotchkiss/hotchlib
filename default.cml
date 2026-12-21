@@ -84,13 +84,31 @@ targets {
         class "shared"
         out "libhotch.so"
     }
+    
+    dynlib_dummy {
+		concat "base_target"
+		
+		depends [ "debug_static" ]
+		
+		class "shared"
+		compiler "g++"
+		
+		source ["test/dynlib_dummy.cpp"]
+		
+		includes [
+			"include" "include/hlib"
+			"src"
+		]
+		
+		out "test/dummy.so"
+    }
 
     test {
         concat "base_target"
         concat "debug"
 
         depends [
-            "debug_static"
+            "dynlib_dummy"
         ]
 
         class "exe"
@@ -101,7 +119,7 @@ targets {
         ]
 
         source [
-            "test.cpp"
+            "test/test.cpp"
         ]
 
         lib ["."]

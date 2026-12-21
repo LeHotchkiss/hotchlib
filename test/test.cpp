@@ -7,7 +7,8 @@
 //#define TEST_CSTACK
 //#define TEST_STATIC_ARRAY
 //#define TEST_CSTRING
-#define TEST_FS
+//#define TEST_FS
+#define TEST_DYNLIB
 
 #ifdef TEST_CARRAY
     #include "hlib/Array.h"
@@ -33,6 +34,10 @@
 #ifdef TEST_FS
     #include "hlib/Filesystem.h"
     #include "hlib/Print.h"
+#endif
+
+#ifdef TEST_DYNLIB
+	#include "hlib/Dynlib.h"
 #endif
 
 #include "hlib/Allocator.h"
@@ -183,8 +188,31 @@ int main(int argc, char** argv) {
     }
     #endif
     
-    CDum* test = hlib::g_defaultAlloc.New<CDum>(25);
-    HlibDefer(test, 
-		hlib::g_defaultAlloc.Delete(test);
-	);
+    #ifdef TEST_DYNLIB
+    {
+		hlib::CDynLibrary lib;
+		bool res = lib.Open("dummy.so");
+		
+		if(!res) {
+			char buff[256];
+			lib.GetError(buff, sizeof(buff));
+			puts(buff);
+			exit(1);
+		}
+		
+		typedef int (*fp_fn_t)(int);
+		
+		fp_fn_t* fn = (fp_fn_t)lib.GetSymbol("le_functionale");
+		
+		if(fn == NULL) {
+			char buff[256];
+			lib.GetError(buff, sizeof(buff));
+			puts(buff);
+			exit(1);
+		}
+		
+		int result = fn(100);
+		printf("Call result: %d\n", result);
+	}
+    #endif
 }
