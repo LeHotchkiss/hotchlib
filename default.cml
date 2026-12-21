@@ -127,6 +127,6 @@ targets {
             "libhotch.a"
         ]
 
-        out "libtest"
+        out "test/test"
     }
 }

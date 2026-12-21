@@ -40,8 +40,9 @@
 	#include "hlib/Dynlib.h"
 #endif
 
-#include "hlib/Allocator.h"
+#include <stdlib.h>
 
+#include "hlib/Allocator.h"
 #include "hlib/Util.h"
 
 class CDum {
@@ -191,7 +192,7 @@ int main(int argc, char** argv) {
     #ifdef TEST_DYNLIB
     {
 		hlib::CDynLibrary lib;
-		bool res = lib.Open("dummy.so");
+		bool res = lib.Open("./dummy.so");
 		
 		if(!res) {
 			char buff[256];
@@ -202,7 +203,7 @@ int main(int argc, char** argv) {
 		
 		typedef int (*fp_fn_t)(int);
 		
-		fp_fn_t* fn = (fp_fn_t)lib.GetSymbol("le_functionale");
+		fp_fn_t fn = (fp_fn_t)lib.GetSymbol("le_functionale");
 		
 		if(fn == NULL) {
 			char buff[256];
