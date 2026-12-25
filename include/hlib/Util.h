@@ -17,7 +17,7 @@ namespace hlib::__impl {
 }
 
 namespace hlib {
-	template <typename value_t>
+	/*template <typename value_t>
 	class NoRAII alignas(value_t) {
 		unsigned char m_object[sizeof(value_t)];
 		
@@ -38,7 +38,7 @@ namespace hlib {
 			operator value_t&() {
 				return *(value_t*)m_object;
 			}
-	};
+	};*/
 }
 
 #endif
