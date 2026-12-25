@@ -49,6 +49,7 @@ main {
         "-fno-rtti"
         "-std=c++17"
         "-fno-exceptions"
+        "-fPIC"
     ]
 }
 
