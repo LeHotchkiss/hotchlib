@@ -8,7 +8,9 @@
 //#define TEST_STATIC_ARRAY
 //#define TEST_CSTRING
 //#define TEST_FS
-#define TEST_DYNLIB
+//#define TEST_DYNLIB
+//#define TEST_UTILS
+#define TEST_RINGBUFFER
 
 #ifdef TEST_CARRAY
     #include "hlib/Array.h"
@@ -38,6 +40,14 @@
 
 #ifdef TEST_DYNLIB
 	#include "hlib/Dynlib.h"
+#endif
+
+#ifdef TEST_UTILS
+	#include "hlib/Util.h"
+#endif
+
+#ifdef TEST_RINGBUFFER
+	#include "hlib/RingBuffer.h"
 #endif
 
 #include <stdlib.h>
@@ -214,6 +224,42 @@ int main(int argc, char** argv) {
 		
 		int result = fn(100);
 		printf("Call result: %d\n", result);
+	}
+    #endif
+    
+    #ifdef TEST_UTILS
+	{
+		class CFool {
+			const char* m_text;
+			public:
+				CFool(const char* text) : m_text(text) {
+					printf("Fool '%s' constructor\n", m_text);
+				}
+				
+				void Yoink() {
+					printf("Fool '%s' got yoinked\n", m_text);
+				}
+				
+				~CFool() {
+					printf("Fool '%s' destructor\n", m_text);
+				}
+		};
+		
+		hlib::NoRAII<CFool> fuckRAII;
+		fuckRAII.Construct("undestructible!");
+		
+		hlib::NoRAII<CFool> unfuckRAII;
+		unfuckRAII.Construct("this one will perish");
+		
+		unfuckRAII->Yoink();
+		
+		unfuckRAII.Destruct();
+	}
+    #endif
+    
+    #ifdef TEST_RINGBUFFER
+    {
+		hlib::CStaticRingBuffer<CDum, 32> buffer;
 	}
     #endif
 }

@@ -17,28 +17,71 @@ namespace hlib::__impl {
 }
 
 namespace hlib {
-	/*template <typename value_t>
-	class NoRAII alignas(value_t) {
-		unsigned char m_object[sizeof(value_t)];
+	/*
+		Binary blob with an object inside.
+		Intended to be used when you want a complex class,
+		but don`t want RAII (eek!) bullshit to bother messing with.
+		
+		You can treat it like an inplace pointer with
+		hand-managed lifetime.
+	*/
+	template <typename value_t>
+	class NoRAII {
+		alignas(value_t) unsigned char m_object[sizeof(value_t)];
+		
+		value_t& Ref() {
+			return *(value_t)m_object;
+		}
+		
+		const value_t& Ref() const {
+			return *(value_t)m_object;
+		};
+		
+		value_t* Ptr() {
+			return (value_t*)m_object;
+		}
+		
+		const value_t* Ptr() const {
+			return (value_t*)m_object;
+		}
 		
 		public:
+			NoRAII() = default;
+			~NoRAII() = default;
+		
 			template <typename... args_t>
 			void Construct(args_t&&... args) {
 				new(m_object) value_t( (args_t&&)args... );
 			}
 			
-			value_t* operator->() {
-				return (value_t*)m_object;
+			void Destruct() {
+				((value_t*)m_object)->~value_t();
 			}
 			
-			value_t* operator&() {
-				return (value_t*)m_object;
+			value_t* operator->() {
+				return this->Ptr();
+			}
+			
+			const value_t* operator->() const {
+				return this->Ptr();
+			}
+			
+			value_t* Address() {
+				return this->Ptr();
+			}
+			
+			const value_t* Address() const {
+				return this->Ptr();
 			}
 			
 			operator value_t&() {
-				return *(value_t*)m_object;
+				return this->Ref();
 			}
-	};*/
+			
+			operator const value_t&() const {
+				return this->Ref();
+			}
+	};
 }
 
 #endif
